@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BackHandler, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import BootSplash from 'react-native-bootsplash';
 import { IssieAlertHost } from '@beitissieshapiro/issie-shared/dist/issie-alert';
 import { TimerDef, newTimerId } from './models';
 import { layoutDirection, loadLanguage } from './lang';
@@ -31,7 +32,10 @@ export default function App() {
     // bumped on language change, to re-render everything with the new strings/direction
     const [langVersion, setLangVersion] = useState(0);
 
-    useEffect(() => { initSounds(); }, []);
+    useEffect(() => {
+        initSounds();
+        BootSplash.hide({ fade: true });
+    }, []);
 
     const updateTimers = useCallback((next: TimerDef[]) => {
         setTimers(next);

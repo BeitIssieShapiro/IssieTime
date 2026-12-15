@@ -21,6 +21,7 @@
     "@shopify/react-native-skia": "^2.14.0",
     "react": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-bootsplash": "^7.4.1",
     "react-native-haptic-feedback": "^3.0.0",
     "react-native-localize": "^3.8.1",
     "react-native-mmkv": "^4.3.2",

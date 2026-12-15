@@ -23,3 +23,11 @@ Categories: **Adventure** (distracting, game-like) and **Relax** (calm, stays in
 - Developer prefers to commit on their own — do not create commits without being asked.
 - Do not run Metro yourself; the developer starts it manually.
 - `npm run typecheck`, `npm test`.
+
+## Icon & splash
+- Sources in `design-resources/`: `icon-glyph.svg` (white stopwatch) composited over the shared Issie cyan + Beit Issie logo band → `app-icon-1024.png`; `splash-logo.svg` for the splash.
+- iOS uses a single 1024 universal AppIcon; Android mipmaps (square + round) are resized from the same PNG.
+- Splash: `react-native-bootsplash` (regenerate with `npx react-native-bootsplash generate design-resources/splash-logo.svg --platforms=android,ios --background=00BCF5 --logo-width=100 --assets-output=assets/bootsplash`). Hidden in `App.tsx` after the first render.
+
+## iOS build gotcha
+RN 0.88 uses prebuilt React core + Hermes and swaps Debug/Release flavors in a build phase, tracked by `ios/Pods/React-Core-prebuilt/.last_build_configuration` and `ios/Pods/hermes-engine/.last_build_configuration`. After a Release build + `pod install` the binaries can stay Release while the marker says Debug → link errors (`facebook::react::Sealable`) or a launch crash (`hermes::cdp::CDPDebugAPI` symbol missing). Fix: write `Release` into both marker files and rebuild Debug (the phase then swaps back).

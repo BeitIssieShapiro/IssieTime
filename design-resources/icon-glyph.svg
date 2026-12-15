@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- IssieTime glyph: a stopwatch with the "time left" wedge, white on the shared Issie cyan -->
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <!-- crown + side button -->
+    <path d="M462 112 H562" stroke-width="44"/>
+    <path d="M512 118 V170" stroke-width="40"/>
+    <path d="M700 196 L738 158" stroke-width="40"/>
+    <!-- case -->
+    <circle cx="512" cy="392" r="214" stroke-width="44"/>
+  </g>
+  <!-- time-left wedge (from 12 o'clock, clockwise ~250°) -->
+  <path fill="#FFFFFF" d="M512 392 L512 222 A170 170 0 1 1 352.3 450.1 Z"/>
+  <!-- tick at 12 / hand -->
+  <circle cx="512" cy="392" r="22" fill="#00BCF5" stroke="#FFFFFF" stroke-width="10"/>
+</svg>
