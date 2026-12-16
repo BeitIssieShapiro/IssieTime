@@ -6,14 +6,14 @@ A visual countdown timer for children in physical therapy (kindergarten → midd
 - **Home** – the timers the teacher defined (cards).
 - **Ready** – the child picks a theme *within the timer's category* (live preview), then Start. The pick is remembered on the timer (`themeId`).
 - **Run** – full-screen scene, optional time pill, pause/exit, end overlay + end sound + haptic. Screen kept awake.
-- **Settings** (teacher, gear held 3 s; instant in `__DEV__`) – language (device/he/ar/en) and timers (name, duration, category, music, ticking, show time left, end sound).
+- **Settings** (teacher, gear; the 3 s hold is disabled for now – `REQUIRE_HOLD` in `src/ui/components.tsx`) – language (device/he/ar/en) and timers (name, duration, category, music, ticking, show time left, end sound).
 
 Categories: **Adventure** (distracting, game-like) and **Relax** (calm, stays in the background).
 
 ## Architecture
 - RN 0.88.1 + TS, same stack as the sibling apps (IssieDice/IssieSays). No navigation lib – a `Route` union in `src/App.tsx`.
 - Rendering: `@shopify/react-native-skia` (2.14 – paths are built with `Skia.PathBuilder.Make()…build()`, `SkPath` is immutable) + Reanimated 4. Lottie files can be played via Skia's `Skottie` if a theme needs designer animation.
-- **Themes** (`src/themes/`): a `Scene` gets `progress` (0..1) and `elapsedMs` shared values and draws *everything* from them – no internal timers. This makes pause, backgrounding and any duration work for free. Register new themes in `src/themes/index.ts`. Scenes should scale their content with `durationSec` (e.g. number of orbs).
+- **Themes** (`src/themes/`): a `Scene` gets `progress` (0..1) and `elapsedMs` shared values and draws *everything* from them – no internal timers. This makes pause, backgrounding and any duration work for free. Register new themes in `src/themes/index.ts`. Scenes draw into `SceneCanvas` (`src/themes/scene-canvas.tsx`), not Skia's `Canvas` – it works around a mount race that left canvases blank. `__tests__/themes.test.tsx` smoke-renders every scene. Scenes should scale their content with `durationSec` (e.g. number of orbs). **Rule: the end must be readable from the start** – the goal (finish, fill line, unlit stones, pale fish…) is visible from the first frame and progress toward it is even, so the child always senses how much time is left.
 - **Timer** (`src/timer-engine.ts`): wall-clock based (`accumulated + now - startedAt`); UI-thread frame callback drives `progress`, a 100 ms JS interval drives the seconds display, ticks and done.
 - **Sounds** (`src/sounds.ts`): nitro-sound, copied to a temp file at startup like IssieDice. Placeholder sounds are synthesized by `npm run sounds` (`scripts/generate-sounds.py`) into `assets/sounds/` and `android/app/src/main/assets/` – keep file names when replacing them with real sounds.
 - **Strings**: `src/lang.ts` (en/he/ar) on top of issie-shared's lang. Imported by deep path (`@beitissieshapiro/issie-shared/dist/lang`) because the package index pulls in firebase, which this app does not have yet. Direction is applied with a root `direction` style (device RTL is disabled in `index.js`).

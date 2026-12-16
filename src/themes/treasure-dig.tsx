@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { lerp, mulberry32, polylinePoint, sampleCurve, smoothstep } from './util';
@@ -159,7 +160,7 @@ export function TreasureDigScene({ progress, elapsedMs, width: w, height: h, dur
     });
 
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             {/* sky + grass */}
             <Rect x={0} y={0} width={w} height={skyH + 10}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, skyH)} colors={['#3B82F6', '#93C5FD']} />
@@ -206,7 +207,7 @@ export function TreasureDigScene({ progress, elapsedMs, width: w, height: h, dur
                 <RoundedRect x={-dw * 0.26} y={-dw * 0.34} width={dw * 0.52} height={dw * 0.28} r={dw * 0.1} color="#7DE8FF" />
                 <Circle cx={dw * 0.3} cy={dw * 0.12} r={dw * 0.06} color="#FF4F6D" />
             </Group>
-        </Canvas>
+        </SceneCanvas>
     );
 }
 

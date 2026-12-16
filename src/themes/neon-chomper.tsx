@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, SweepGradient, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, SweepGradient, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { mulberry32 } from './util';
@@ -231,7 +232,7 @@ export function NeonChomperScene({ progress, elapsedMs, width, height, durationS
     );
 
     return (
-        <Canvas style={{ width, height }}>
+        <SceneCanvas style={{ width, height }}>
             <Rect x={0} y={0} width={width} height={height}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, height)} colors={[BG_TOP, BG_BOTTOM]} />
             </Rect>
@@ -287,6 +288,6 @@ export function NeonChomperScene({ progress, elapsedMs, width, height, durationS
                     <Path path={mouth} color="#0A0F2C" />
                 </Group>
             </Group>
-        </Canvas>
+        </SceneCanvas>
     );
 }

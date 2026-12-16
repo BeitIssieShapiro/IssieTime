@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { mulberry32 } from './util';
@@ -127,7 +128,7 @@ export function AutumnTreeScene({ progress, elapsedMs, width: w, height: h, dura
     const leaf2 = useDerivedValue(() => leafPaths.value[2]);
 
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             <Rect x={0} y={0} width={w} height={h}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, h)} colors={['#1E2A4A', '#5B4B7A', '#E79A6B']} />
             </Rect>
@@ -144,6 +145,6 @@ export function AutumnTreeScene({ progress, elapsedMs, width: w, height: h, dura
             <Path path={leaf0} color={LEAF_COLORS[0]} />
             <Path path={leaf1} color={LEAF_COLORS[1]} />
             <Path path={leaf2} color={LEAF_COLORS[2]} />
-        </Canvas>
+        </SceneCanvas>
     );
 }

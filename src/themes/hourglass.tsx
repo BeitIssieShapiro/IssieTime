@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 
@@ -130,7 +131,7 @@ export function HourglassScene({ progress, elapsedMs, width, height }: SceneProp
     const postX = bw + gw * 0.07;
 
     return (
-        <Canvas style={{ width, height }}>
+        <SceneCanvas style={{ width, height }}>
             <Rect x={0} y={0} width={width} height={height}>
                 <LinearGradient start={vec(0, 0)} end={vec(width * 0.3, height)} colors={['#0D1B3D', '#2B1C4F', '#5A2A4F']} />
             </Rect>
@@ -170,6 +171,6 @@ export function HourglassScene({ progress, elapsedMs, width, height }: SceneProp
                     <LinearGradient start={vec(0, y)} end={vec(0, y + capH)} colors={[BRASS_LIGHT, BRASS_DARK]} />
                 </RoundedRect>
             ))}
-        </Canvas>
+        </SceneCanvas>
     );
 }

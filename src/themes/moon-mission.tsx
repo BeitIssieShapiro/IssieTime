@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, RadialGradient, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, RadialGradient, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { lerp, mulberry32, smoothstep } from './util';
@@ -105,7 +106,7 @@ export function MoonMissionScene({ progress, elapsedMs, width: w, height: h }: S
     const flameGlowR = useDerivedValue(() => flameR.value * 2.4);
 
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             <Rect x={0} y={0} width={w} height={h}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, h)} colors={['#03040F', '#0B0A24', '#160B30']} />
             </Rect>
@@ -158,7 +159,7 @@ export function MoonMissionScene({ progress, elapsedMs, width: w, height: h }: S
                     <RadialGradient c={vec(0, 0)} r={rs * 0.32} colors={['#FFFFFF', '#FFF6B0', '#FFB13B', '#FF4F2F']} />
                 </Circle>
             </Group>
-        </Canvas>
+        </SceneCanvas>
     );
 }
 

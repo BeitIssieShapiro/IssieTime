@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, DashPathEffect, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, DashPathEffect, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { lerp, mulberry32, smoothstep } from './util';
@@ -117,7 +118,7 @@ export function RobotBuilderScene({ progress, elapsedMs, width: w, height: h, du
     const floorGlow = useDerivedValue(() => 0.25 + 0.5 * power.value);
 
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             <Rect x={0} y={0} width={w} height={h}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, h)} colors={['#0A1838', '#0F2350', '#0A1430']} />
             </Rect>
@@ -138,7 +139,7 @@ export function RobotBuilderScene({ progress, elapsedMs, width: w, height: h, du
                     <RobotPart key={i} part={p} progress={progress} elapsedMs={elapsedMs} power={power} U={U} ox={ox} oy={oy} flyMs={flyMs} durationMs={durationMs} />
                 ))}
             </Group>
-        </Canvas>
+        </SceneCanvas>
     );
 }
 

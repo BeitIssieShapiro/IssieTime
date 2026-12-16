@@ -54,6 +54,9 @@ export function IconButton({ icon, onPress, color = Colors.text, size = 26, styl
     );
 }
 
+/** Teacher-only entry hold: disabled for now (opens instantly); set to true to require holding for `seconds`. */
+const REQUIRE_HOLD = false;
+
 /** Teacher-only entry: must be held for `seconds` (instant in __DEV__, like the sibling apps). */
 export function HoldButton({ icon, onComplete, seconds = 3, testID }: { icon: IconName; onComplete: () => void; seconds?: number; testID?: string }) {
     const [countdown, setCountdown] = useState<number | null>(null);
@@ -74,7 +77,7 @@ export function HoldButton({ icon, onComplete, seconds = 3, testID }: { icon: Ic
 
     return (
         <Pressable testID={testID} hitSlop={10}
-            onPressIn={() => setCountdown(__DEV__ ? 0 : seconds)}
+            onPressIn={() => setCountdown(__DEV__ || !REQUIRE_HOLD ? 0 : seconds)}
             onPressOut={() => setCountdown(null)}
             style={styles.holdBtn}>
             {countdown !== null && countdown > 0 && (

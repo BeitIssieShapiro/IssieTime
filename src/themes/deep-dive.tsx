@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { interpolateColor, useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { approach, clamp01, lerp, mulberry32, smoothstep } from './util';
@@ -200,7 +201,7 @@ export function DeepDiveScene({ progress, elapsedMs, width: w, height: h }: Scen
     const lightOpacity = useDerivedValue(() => smoothstep(0.3, 0.55, progress.value) * 0.55);
 
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             <Rect x={0} y={0} width={w} height={h}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, h)} colors={waterColors} />
             </Rect>
@@ -288,7 +289,7 @@ export function DeepDiveScene({ progress, elapsedMs, width: w, height: h }: Scen
                     <BlurMask blur={4} style="solid" />
                 </Circle>
             </Group>
-        </Canvas>
+        </SceneCanvas>
     );
 }
 

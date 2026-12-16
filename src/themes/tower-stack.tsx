@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { clamp01, lerp, mulberry32, smoothstep } from './util';
@@ -196,7 +197,7 @@ export function TowerStackScene({ progress, elapsedMs, width: w, height: h, dura
 
     const poleTop = islandY - isl - Math.min(h * 0.12, 90);
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             <Rect x={0} y={0} width={w} height={h}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, h)} colors={['#1E2A78', '#3B5BDB', '#7FB2F0']} />
             </Rect>
@@ -239,6 +240,6 @@ export function TowerStackScene({ progress, elapsedMs, width: w, height: h, dura
             <Path path={flag} color="#FF4F6D" />
             <Path path={rays} style="stroke" strokeWidth={4} strokeCap="round" color="#FFE45E" opacity={celebrate} />
 
-        </Canvas>
+        </SceneCanvas>
     );
 }

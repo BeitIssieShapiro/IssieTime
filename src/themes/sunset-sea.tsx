@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { BlurMask, Canvas, Circle, Group, LinearGradient, Path, PathOp, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { BlurMask, Circle, Group, LinearGradient, Path, PathOp, Rect, Skia, vec } from '@shopify/react-native-skia';
+import { SceneCanvas } from './scene-canvas';
 import { interpolateColor, useDerivedValue } from 'react-native-reanimated';
 import { SceneProps } from './types';
 import { lerp, mulberry32, smoothstep } from './util';
@@ -114,7 +115,7 @@ export function SunsetSeaScene({ progress, elapsedMs, width: w, height: h }: Sce
     const lantern = useDerivedValue(() => smoothstep(0.7, 1, progress.value));
 
     return (
-        <Canvas style={{ width: w, height: h }}>
+        <SceneCanvas style={{ width: w, height: h }}>
             <Rect x={0} y={0} width={w} height={hy}>
                 <LinearGradient start={vec(0, 0)} end={vec(0, hy)} colors={skyColors} />
             </Rect>
@@ -145,6 +146,6 @@ export function SunsetSeaScene({ progress, elapsedMs, width: w, height: h }: Sce
                 <Path path={geo.hull} color="#2A1E2E" />
                 <Circle cx={-boatW * 0.05} cy={-boatW * 0.1} r={boatW * 0.035} color="#FFE6A8" opacity={lantern} />
             </Group>
-        </Canvas>
+        </SceneCanvas>
     );
 }
