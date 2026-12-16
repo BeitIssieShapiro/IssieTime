@@ -31,3 +31,9 @@ Categories: **Adventure** (distracting, game-like) and **Relax** (calm, stays in
 
 ## iOS build gotcha
 RN 0.88 uses prebuilt React core + Hermes and swaps Debug/Release flavors in a build phase, tracked by `ios/Pods/React-Core-prebuilt/.last_build_configuration` and `ios/Pods/hermes-engine/.last_build_configuration`. After a Release build + `pod install` the binaries can stay Release while the marker says Debug → link errors (`facebook::react::Sealable`) or a launch crash (`hermes::cdp::CDPDebugAPI` symbol missing). Fix: write `Release` into both marker files and rebuild Debug (the phase then swaps back).
+
+## iOS TestFlight deploy
+- `npm run deploy:ios` (archive + upload next build), `npm run deploy:ios:check` (settings + ASC access). Fastlane in `ios/fastlane`, ported from IssieDice; the build number is max(latest TestFlight, local) + 1.
+- Needs `.env` (gitignored): `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH` (the team .p8 in issie-shared).
+- iOS bundle id is `com.issieshapiro.issietime` (lowercase - matches the existing App Store Connect record).
+- Run `pod install` through `ios/Gemfile` (`cd ios && BUNDLE_GEMFILE=$PWD/Gemfile BUNDLE_PATH=$PWD/../vendor/bundle/ios bundle exec pod install`, Homebrew Ruby) - the lane installs pods in deployment mode and fails if `Podfile.lock` was written by another Ruby/CocoaPods setup.

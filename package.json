@@ -10,7 +10,9 @@
     "test": "jest",
     "deploy:android": "PROJECT_ROOT=$(pwd) ../issie-shared/android/deploy.sh issietime com.issietime",
     "sounds": "python3 scripts/generate-sounds.py",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy:ios": "bash scripts/deploy-ios.sh",
+    "deploy:ios:check": "bash scripts/deploy-ios.sh check"
   },
   "dependencies": {
     "@beitissieshapiro/issie-shared": "file:../issie-shared",

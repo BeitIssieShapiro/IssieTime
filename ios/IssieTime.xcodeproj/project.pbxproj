@@ -285,7 +285,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.issieshapiro.IssieTime;
+				PRODUCT_BUNDLE_IDENTIFIER = com.issieshapiro.issietime;
 				PRODUCT_NAME = IssieTime;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -314,7 +314,7 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.issieshapiro.IssieTime;
+				PRODUCT_BUNDLE_IDENTIFIER = com.issieshapiro.issietime;
 				PRODUCT_NAME = IssieTime;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SWIFT_VERSION = 5.0;

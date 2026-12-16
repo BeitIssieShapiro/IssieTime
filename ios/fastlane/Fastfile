@@ -1,0 +1,160 @@
+require 'dotenv'
+require 'shellwords'
+require 'xcodeproj'
+require 'rbconfig'
+require 'net/http'
+require 'json'
+
+default_platform(:ios)
+
+ROOT = File.expand_path('../..', __dir__)
+IOS_PROJECT = File.join(ROOT, 'ios/IssieTime.xcodeproj')
+APP_IDENTIFIER = 'com.issieshapiro.issietime'
+Dotenv.load(File.join(ROOT, '.env'))
+
+def deploy_settings
+  required = %w[ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH APPLE_TEAM_ID]
+  missing = required.select { |key| ENV[key].to_s.strip.empty? }
+  UI.user_error!("Fill these settings in #{ROOT}/.env: #{missing.join(', ')}") unless missing.empty?
+
+  key_path = File.expand_path(ENV.fetch('ASC_KEY_PATH'), ROOT)
+  UI.user_error!('ASC_KEY_PATH must point to a readable App Store Connect .p8 key') unless File.file?(key_path) && File.readable?(key_path)
+  UI.user_error!('Install JavaScript dependencies with npm ci') unless File.directory?(File.join(ROOT, 'node_modules'))
+
+  project = Xcodeproj::Project.open(IOS_PROJECT)
+  target = project.targets.find { |item| item.name == 'IssieTime' }
+  release = target.build_configurations.find { |item| item.name == 'Release' }.build_settings
+  version = ENV.fetch('IOS_VERSION', release.fetch('MARKETING_VERSION'))
+  UI.user_error!('IOS_VERSION must be a numeric version such as 1.7 or 1.7.1') unless version.match?(/\A[0-9]+([.][0-9]+){0,2}\z/)
+
+  { key_path: key_path, version: version, local_build: release.fetch('CURRENT_PROJECT_VERSION').to_i }
+end
+
+# upload_to_testflight returns once the file is transferred; Apple validates it afterwards and a
+# rejected build (e.g. ITMS-90683, a missing purpose string) never shows up in TestFlight. Poll the
+# build upload until Apple accepts or rejects it, and fail loudly with Apple's errors.
+def wait_for_upload_validation(build_number, timeout: 20 * 60)
+  app = Spaceship::ConnectAPI::App.find(APP_IDENTIFIER)
+  uri = URI("https://api.appstoreconnect.apple.com/v1/apps/#{app.id}/buildUploads")
+  deadline = Time.now + timeout
+  loop do
+    token = Spaceship::ConnectAPI.token
+    token.refresh! if token.respond_to?(:expired?) && token.expired?
+    res = Net::HTTP.get_response(uri, { 'Authorization' => "Bearer #{token.text}" })
+    UI.user_error!("Could not read build uploads (HTTP #{res.code})") unless res.is_a?(Net::HTTPSuccess)
+    upload = JSON.parse(res.body).fetch('data', []).find { |item| item.dig('attributes', 'cfBundleVersion') == build_number.to_s }
+    state = upload&.dig('attributes', 'state') || {}
+    errors = state['errors'] || []
+    unless errors.empty?
+      errors.each { |e| UI.error("ITMS-#{e['code']}: #{e['description']}") }
+      UI.user_error!("App Store Connect rejected build #{build_number}")
+    end
+    case state['state']
+    when 'FAILED' then UI.user_error!("App Store Connect rejected build #{build_number}")
+    when nil, 'AWAITING_UPLOAD', 'PROCESSING', 'UPLOADING'
+      if Time.now > deadline
+        UI.important("Build #{build_number} is still being validated - check App Store Connect later")
+        return
+      end
+      UI.message("Waiting for App Store Connect to validate build #{build_number} (#{state['state'] || 'pending'})...")
+      sleep(20)
+    else
+      (state['warnings'] || []).each { |w| UI.important("ITMS-#{w['code']}: #{w['description']}") }
+      UI.success("App Store Connect accepted build #{build_number} (#{state['state']})")
+      return
+    end
+  end
+end
+
+platform :ios do
+  desc 'Check iOS deployment settings and App Store Connect access'
+  lane :check do
+    settings = deploy_settings
+    sh('xcodebuild', '-version')
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch('ASC_KEY_ID'),
+      issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+      key_filepath: settings[:key_path]
+    )
+    latest_build = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      version: settings[:version],
+      initial_build_number: 0
+    )
+    UI.success("IssieTime #{settings[:version]} deployment is configured. Latest TestFlight build: #{latest_build}")
+  end
+
+  desc 'Archive IssieTime and upload the next build to TestFlight'
+  lane :beta do
+    settings = deploy_settings
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch('ASC_KEY_ID'),
+      issuer_id: ENV.fetch('ASC_ISSUER_ID'),
+      key_filepath: settings[:key_path]
+    )
+
+    latest_build = latest_testflight_build_number(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      version: settings[:version],
+      initial_build_number: 0
+    )
+    build_number = [latest_build, settings[:local_build]].max + 1
+    UI.message("Building IssieTime #{settings[:version]} (#{build_number})")
+
+    cocoapods(podfile: File.join(ROOT, 'ios/Podfile'), deployment: true)
+    signing_directory = File.join(ROOT, 'ios/build/signing')
+    get_certificates(api_key: api_key, team_id: ENV.fetch('APPLE_TEAM_ID'), output_path: signing_directory)
+    get_provisioning_profile(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      team_id: ENV.fetch('APPLE_TEAM_ID'),
+      output_path: signing_directory
+    )
+    profile_name = lane_context[SharedValues::SIGH_NAME]
+
+    project_file = File.join(IOS_PROJECT, 'project.pbxproj')
+    original_project = File.binread(project_file)
+    begin
+      update_code_signing_settings(
+        path: IOS_PROJECT,
+        targets: ['IssieTime'],
+        build_configurations: ['Release'],
+        use_automatic_signing: false,
+        team_id: ENV.fetch('APPLE_TEAM_ID'),
+        code_sign_identity: 'Apple Distribution',
+        profile_name: profile_name
+      )
+      ipa = build_app(
+        workspace: File.join(ROOT, 'ios/IssieTime.xcworkspace'),
+        scheme: 'IssieTime',
+        configuration: 'Release',
+        export_method: 'app-store',
+        output_directory: File.join(ROOT, 'ios/build'),
+        output_name: 'IssieTime.ipa',
+        export_options: {
+          signingStyle: 'manual',
+          teamID: ENV.fetch('APPLE_TEAM_ID'),
+          provisioningProfiles: { APP_IDENTIFIER => profile_name }
+        },
+        xcargs: Shellwords.join([
+          "MARKETING_VERSION=#{settings[:version]}",
+          "CURRENT_PROJECT_VERSION=#{build_number}"
+        ])
+      )
+    ensure
+      # Signing overrides apply to this archive, including when the build fails.
+      File.binwrite(project_file, original_project)
+    end
+
+    upload_to_testflight(
+      api_key: api_key,
+      app_identifier: APP_IDENTIFIER,
+      ipa: ipa,
+      skip_waiting_for_build_processing: true
+    )
+    wait_for_upload_validation(build_number)
+    UI.success("Uploaded IssieTime #{settings[:version]} (#{build_number}) to TestFlight")
+  end
+end
